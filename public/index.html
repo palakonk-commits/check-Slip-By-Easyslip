@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 ระบบเติมเงิน - TopUp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-gradient"></div>
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="logo-text">
+                    <h1 id="siteName">MyTopUp</h1>
+                    <span>ระบบเติมเงินอัตโนมัติ</span>
+                </div>
+            </div>
+            <div class="user-section">
+                <div class="user-input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="userId" placeholder="กรอก User ID / เบอร์โทร" maxlength="30">
+                </div>
+                <div class="balance-badge" id="balanceBadge">
+                    <i class="fas fa-coins"></i>
+                    <span id="balanceAmount">0.00</span> บาท
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left: Top Up Section -->
+            <section class="topup-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-qrcode"></i> เติมเงินผ่านสลิป</h2>
+                        <p>อัพโหลดสลิปโอนเงินเพื่อเติมเงินเข้าระบบ</p>
+                    </div>
+
+                    <!-- Bank Info -->
+                    <div class="bank-info" id="bankInfo">
+                        <div class="bank-info-header">
+                            <i class="fas fa-university"></i>
+                            <span>บัญชีรับเงิน</span>
+                        </div>
+                        <div class="bank-details">
+                            <div class="bank-row">
+                                <span class="label">ธนาคาร:</span>
+                                <span class="value" id="bankName">กำลังโหลด...</span>
+                            </div>
+                            <div class="bank-row">
+                                <span class="label">เลขบัญชี:</span>
+                                <span class="value highlight" id="bankAccount">xxx-x-xxxxx-x</span>
+                                <button class="copy-btn" onclick="copyText('bankAccount')" title="คัดลอก">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                            <div class="bank-row">
+                                <span class="label">ชื่อบัญชี:</span>
+                                <span class="value" id="bankAccountName">กำลังโหลด...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Area -->
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('slipInput').click()">
+                        <input type="file" id="slipInput" accept="image/*" hidden>
+                        <div class="upload-content" id="uploadContent">
+                            <div class="upload-icon">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                            </div>
+                            <h3>อัพโหลดสลิปโอนเงิน</h3>
+                            <p>คลิกหรือลากไฟล์มาวางที่นี่</p>
+                            <span class="upload-hint">รองรับ JPG, PNG, WEBP (ไม่เกิน 5MB)</span>
+                        </div>
+                        <div class="upload-preview" id="uploadPreview" style="display:none">
+                            <img id="previewImage" src="" alt="Preview">
+                            <button class="remove-btn" onclick="event.stopPropagation(); removeImage()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button class="submit-btn" id="submitBtn" onclick="verifySlip()" disabled>
+                        <span class="btn-text">
+                            <i class="fas fa-check-circle"></i> ตรวจสอบและเติมเงิน
+                        </span>
+                        <span class="btn-loading" style="display:none">
+                            <div class="spinner"></div> กำลังตรวจสอบสลิป...
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Result Section -->
+                <div class="result-card" id="resultCard" style="display:none">
+                    <div class="result-icon" id="resultIcon"></div>
+                    <h3 id="resultTitle"></h3>
+                    <p id="resultMessage"></p>
+                    <div class="result-details" id="resultDetails"></div>
+                </div>
+            </section>
+
+            <!-- Right: History Section -->
+            <section class="history-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-history"></i> ประวัติการเติมเงิน</h2>
+                        <button class="refresh-btn" onclick="loadTransactions()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <div class="transactions-list" id="transactionsList">
+                        <div class="empty-state">
+                            <i class="fas fa-receipt"></i>
+                            <p>ยังไม่มีประวัติการเติมเงิน</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="totalSuccess">0</span>
+                            <span class="stat-label">สำเร็จ</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="totalAmount">฿0</span>
+                            <span class="stat-label">ยอดรวม</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>⚡ Powered by <a href="https://developer.easyslip.com" target="_blank">EasySlip</a> API | ระบบตรวจสลิปอัตโนมัติ</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
